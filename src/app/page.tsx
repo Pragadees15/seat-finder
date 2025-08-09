@@ -60,7 +60,10 @@ export default function Home() {
         <div className="mx-auto max-w-7xl safe-px px-4 py-8 sm:py-12 lg:py-16">
           {/* Hero */}
           <header className="text-center mb-6 sm:mb-10">
-            <h1 className="text-[7vw] leading-tight sm:text-5xl lg:text-6xl font-extrabold tracking-tight bg-gradient-to-r from-cyan-600 via-indigo-600 to-fuchsia-600 bg-clip-text text-transparent">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-cyan-500/10 ring-1 ring-cyan-500/20">
+              <img src="/chair.svg" alt="Seat Finder" className="h-7 w-7" />
+            </div>
+            <h1 className="text-[7vw] leading-tight sm:text-5xl lg:text-6xl font-extrabold tracking-tight bg-gradient-to-r from-cyan-500 via-indigo-500 to-fuchsia-500 bg-clip-text text-transparent">
               SRM Exam Seat Finder
             </h1>
             <p className="mt-2 sm:mt-3 text-sm sm:text-lg text-slate-600 dark:text-slate-300">
