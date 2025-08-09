@@ -7,8 +7,7 @@
     "src/app/api/search/route.ts": {
       "runtime": "nodejs20.x",
       "maxDuration": 20,
-      "memory": 1024,
-      "regions": ["bom1", "sin1"]
+      "memory": 1024
     }
   }
 }
