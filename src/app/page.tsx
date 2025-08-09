@@ -57,7 +57,7 @@ export default function Home() {
       <div aria-hidden className="pointer-events-none absolute -bottom-32 -right-24 h-56 w-56 sm:h-72 sm:w-72 rounded-full bg-indigo-400/20 blur-3xl animate-float-slower" />
 
       <main className="relative">
-        <div className="mx-auto max-w-7xl safe-px px-4 py-8 sm:py-12 lg:py-16">
+        <div className="mx-auto max-w-5xl safe-px px-4 py-8 sm:py-12 lg:py-16">
           {/* Hero */}
           <header className="text-center mb-6 sm:mb-10">
             <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-cyan-500/10 ring-1 ring-cyan-500/20">
@@ -141,7 +141,7 @@ export default function Home() {
           {/* Results */}
           <section className="mt-6 sm:mt-8">
             {loading && (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 gap-4 sm:gap-6 justify-items-stretch">
                 <SkeletonCard />
                 <SkeletonCard />
                 <SkeletonCard />
@@ -157,7 +157,7 @@ export default function Home() {
             ) : null}
 
             {results.length > 0 && (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 gap-4 sm:gap-6 justify-items-stretch">
                 {results.map((r, i) => (
                   <div
                     key={i}
