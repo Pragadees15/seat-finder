@@ -22,7 +22,7 @@ export async function GET(req: NextRequest) {
 
     const data = await searchSeatByRollAndDate({ date, rollNumber: roll });
     return NextResponse.json({ results: data });
-  } catch (_e) {
+  } catch {
     return NextResponse.json({ error: 'Unexpected error' }, { status: 500 });
   }
 }

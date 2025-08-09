@@ -1,6 +1,9 @@
 "use client";
-import { useMemo, useRef, useState } from "react";
-import { exportNodeToPdf, exportNodeToPng, exportPremiumToPdf, exportPremiumToPng, shareViaNativeOrWhatsApp } from "@/lib/exporters";
+import { useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
+import { useTheme } from "next-themes";
+import { DatePicker } from "@/components/ui/date-picker";
+import { exportPremiumToPdf, exportPremiumToPng, shareViaNativeOrWhatsApp } from "@/lib/exporters";
 
 type Result = {
   registration_number: string;
@@ -13,6 +16,9 @@ type Result = {
 };
 
 export default function Home() {
+  const { setTheme, resolvedTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const [roll, setRoll] = useState("");
   const [dateISO, setDateISO] = useState(""); // YYYY-MM-DD from calendar input
   const [loading, setLoading] = useState(false);
@@ -49,6 +55,14 @@ export default function Home() {
     }
   }
 
+  function onReset() {
+    setRoll("");
+    setDateISO("");
+    setError(null);
+    setResults([]);
+    setLoading(false);
+  }
+
   return (
     <div className="relative min-h-dvh overflow-hidden">
       {/* Decorative background */}
@@ -57,11 +71,11 @@ export default function Home() {
       <div aria-hidden className="pointer-events-none absolute -bottom-32 -right-24 h-56 w-56 sm:h-72 sm:w-72 rounded-full bg-indigo-400/20 blur-3xl animate-float-slower" />
 
       <main className="relative">
-        <div className="mx-auto max-w-5xl safe-px px-4 py-8 sm:py-12 lg:py-16">
+        <div className="mx-auto max-w-7xl safe-px px-4 py-8 sm:py-12 lg:py-16">
           {/* Hero */}
           <header className="text-center mb-6 sm:mb-10">
             <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-cyan-500/10 ring-1 ring-cyan-500/20">
-              <img src="/chair.svg" alt="Seat Finder" className="h-7 w-7" />
+              <Image src="/chair.svg" alt="Seat Finder" width={28} height={28} />
             </div>
             <h1 className="text-[7vw] leading-tight sm:text-5xl lg:text-6xl font-extrabold tracking-tight bg-gradient-to-r from-cyan-500 via-indigo-500 to-fuchsia-500 bg-clip-text text-transparent">
               SRM Exam Seat Finder
@@ -71,152 +85,175 @@ export default function Home() {
             </p>
           </header>
 
-          {/* Search card */}
-          <form
-            onSubmit={onSearch}
-            className="backdrop-blur-xl bg-white/80 dark:bg-white/5 ring-1 ring-slate-200/60 dark:ring-white/10 shadow-xl rounded-2xl p-4 sm:p-6 grid gap-4 hover-lift lg:grid-cols-[2fr,1fr,auto] lg:items-end"
-          >
-            <div className="grid gap-4 sm:grid-cols-3 sm:items-end lg:col-span-2">
-              <div className="sm:col-span-2">
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">
-                  Registration / Roll Number
-                </label>
-                <div className="relative">
-                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
-                    <IconUser className="h-5 w-5" />
-                  </span>
-                  <input
-                    value={roll}
-                    onChange={(e) => setRoll(e.target.value)}
-                    placeholder="e.g. RA23XXXXXXXXXXX"
-                    inputMode="text"
-                    autoCapitalize="characters"
-                    autoCorrect="off"
-                    spellCheck={false}
-                    className="w-full h-12 rounded-xl border border-slate-300/70 dark:border-white/10 bg-white/80 dark:bg-white/5 px-10 outline-none focus:ring-2 focus:ring-cyan-500/70 focus:border-cyan-400/50 transition placeholder:text-slate-400"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">
-                  Date
-                </label>
-                <div className="relative">
-                  <input
-                    type="date"
-                    value={dateISO}
-                    onChange={(e) => setDateISO(e.target.value)}
-                    className="w-full h-12 rounded-xl border border-slate-300/70 dark:border-white/10 bg-white/80 dark:bg-white/5 px-3 outline-none focus:ring-2 focus:ring-indigo-500/70 focus:border-indigo-400/50 transition placeholder:text-slate-400"
-                  />
-                </div>
-              </div>
-            </div>
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 lg:col-span-1">
-              <button
-                disabled={!canSearch || loading}
-                className="inline-flex items-center justify-center h-12 px-5 rounded-xl bg-gradient-to-r from-cyan-600 to-indigo-600 text-white font-semibold shadow-sm hover:from-cyan-500 hover:to-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed transition hover-lift"
+          {/* Theme toggle and Search card */}
+          <div className="flex justify-end mb-3">
+            <button
+              type="button"
+              onClick={() => {
+                if (!mounted) return;
+                setTheme(resolvedTheme === "dark" ? "light" : "dark");
+              }}
+              className="inline-flex items-center justify-center h-9 px-3 rounded-md border border-slate-200/60 dark:border-white/10 text-sm bg-white/70 dark:bg-white/10 hover-lift"
+            >
+              Toggle {mounted ? (resolvedTheme === "dark" ? "Light" : "Dark") : "Theme"}
+            </button>
+          </div>
+          {/* Search + Results split layout */}
+          <div className="grid gap-6 sm:gap-8 lg:grid-cols-12 items-start">
+            {/* Left: Search card */}
+            <div className="lg:col-span-6 xl:col-span-6">
+              <form
+                onSubmit={onSearch}
+                className="backdrop-blur-xl bg-white/80 dark:bg-white/5 ring-1 ring-slate-200/60 dark:ring-white/10 shadow-xl rounded-2xl p-4 sm:p-6 grid gap-4 hover-lift"
               >
-                {loading ? (
-                  <>
-                    <svg className="mr-2 h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                      <path className="opacity-75" d="M4 12a8 8 0 018-8" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
-                    </svg>
-                    Searching…
-                  </>
-                ) : (
-                  <>
-                    <IconSearch className="mr-2 h-4 w-4" />
-                    Find Seat
-                  </>
-                )}
-              </button>
-              {error && <span className="text-sm text-rose-600 dark:text-rose-400">{error}</span>}
-              {!error && !loading && !results.length && (
-                <span className="text-xs sm:text-sm text-slate-500">Tip: pick any date using the calendar</span>
-              )}
-            </div>
-          </form>
-
-          {/* Results */}
-          <section className="mt-6 sm:mt-8">
-            {loading && (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 gap-4 sm:gap-6 justify-items-stretch">
-                <SkeletonCard />
-                <SkeletonCard />
-                <SkeletonCard />
-              </div>
-            )}
-            {results.length === 0 && !loading ? (
-              <div className="text-center text-slate-600 dark:text-slate-400">
-                <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 dark:bg-white/10">
-                  <IconSearch className="h-5 w-5" />
-                </div>
-                Start by entering your registration and picking a date.
-              </div>
-            ) : null}
-
-            {results.length > 0 && (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 gap-4 sm:gap-6 justify-items-stretch">
-                {results.map((r, i) => (
-                  <div
-                    key={i}
-                    ref={(el) => {
-                      cardRefs.current[i] = el;
-                    }}
-                    className="backdrop-blur-lg bg-white/80 dark:bg-white/5 ring-1 ring-slate-200/60 dark:ring-white/10 card-border rounded-2xl p-4 sm:p-5 lg:p-6 hover-lift"
-                  >
-                    <div className="grid gap-4 sm:gap-6 lg:grid-cols-[1fr,auto] items-start">
-                      <div>
-                        <div className="mb-1">
-                          <span className="inline-flex items-center gap-2 rounded-full bg-slate-100 dark:bg-white/10 px-3 py-1 text-xs font-medium text-slate-700 dark:text-slate-200">
-                            <IconCalendar className="h-4 w-4" /> {r.date} · {r.session}
-                          </span>
-                        </div>
-                        <div className="text-lg sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">
-                          {r.registration_number}
-                        </div>
-                        <div className="text-slate-600 dark:text-slate-300 text-xs sm:text-sm">{r.department}</div>
-                      </div>
-                      <div className="grid grid-cols-3 gap-2 sm:gap-3 text-center w-full sm:w-auto min-w-[280px]">
-                        <InfoPill icon={<IconMapPin className="h-4 w-4" />} label="Venue" value={r.venue_name} color="cyan" />
-                        <InfoPill icon={<IconDoor className="h-4 w-4" />} label="Room" value={r.room_number} color="emerald" />
-                        <InfoPill icon={<IconChair className="h-4 w-4" />} label="Seat" value={r.seat_number} color="indigo" />
-                      </div>
-                    </div>
-                    <div className="mt-3 sm:mt-4 flex flex-wrap items-center gap-2 no-export justify-start lg:justify-end">
-                      <button
-                        onClick={() => shareViaNativeOrWhatsApp(r)}
-                        className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-3 py-2 transition w-full sm:w-auto justify-center hover-lift"
-                        type="button"
-                        aria-label="Share via WhatsApp or native share"
-                      >
-                        <IconShare className="h-4 w-4" /> Share
-                      </button>
-                      <button
-                        onClick={() => exportPremiumToPng(r, `seat-${r.registration_number}-${r.date}`)}
-                        className="inline-flex items-center gap-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium px-3 py-2 transition dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200 w-full sm:w-auto justify-center hover-lift"
-                        type="button"
-                        aria-label="Download PNG"
-                      >
-                        <IconImage className="h-4 w-4" /> PNG
-                      </button>
-                      <button
-                        onClick={() => exportPremiumToPdf(r, `seat-${r.registration_number}-${r.date}`)}
-                        className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium px-3 py-2 transition w-full sm:w-auto justify-center hover-lift"
-                        type="button"
-                        aria-label="Download PDF"
-                      >
-                        <IconPdf className="h-4 w-4" /> PDF
-                      </button>
+                <div className="grid gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">
+                      Registration / Roll Number
+                    </label>
+                    <div className="relative">
+                      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+                        <IconUser className="h-5 w-5" />
+                      </span>
+                      <input
+                        value={roll}
+                        onChange={(e) => setRoll(e.target.value)}
+                        placeholder="e.g. RA23XXXXXXXXXXX"
+                        inputMode="text"
+                        autoCapitalize="characters"
+                        autoCorrect="off"
+                        spellCheck={false}
+                        className="w-full h-12 rounded-xl border border-slate-300/70 dark:border-white/10 bg-white/80 dark:bg-white/5 px-10 outline-none focus:ring-2 focus:ring-cyan-500/70 focus:border-cyan-400/50 transition placeholder:text-slate-400"
+                      />
                     </div>
                   </div>
-                ))}
-              </div>
-            )}
-          </section>
+                  <div>
+                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">
+                      Date
+                    </label>
+                    <DatePicker
+                      valueISO={dateISO}
+                      onChangeISO={setDateISO}
+                      className="rounded-xl"
+                    />
+                  </div>
+                </div>
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3">
+                  <button
+                    disabled={!canSearch || loading}
+                    className="inline-flex items-center justify-center h-12 px-5 rounded-xl bg-gradient-to-r from-cyan-600 to-indigo-600 text-white font-semibold shadow-sm hover:from-cyan-500 hover:to-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed transition hover-lift w-full sm:w-auto whitespace-nowrap"
+                  >
+                    {loading ? (
+                      <>
+                        <svg className="mr-2 h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                          <path className="opacity-75" d="M4 12a8 8 0 018-8" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+                        </svg>
+                        Searching…
+                      </>
+                    ) : (
+                      <>
+                        <IconSearch className="mr-2 h-4 w-4" />
+                        Find Seat
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onReset}
+                    className="inline-flex items-center justify-center h-12 px-5 rounded-xl border border-slate-300/70 dark:border-white/10 bg-white/80 dark:bg-white/5 text-slate-700 dark:text-slate-200 font-medium transition hover-lift w-full sm:w-auto whitespace-nowrap"
+                  >
+                    Reset
+                  </button>
+                  {error && <span className="text-sm text-rose-600 dark:text-rose-400">{error}</span>}
+                </div>
+              </form>
+            </div>
 
-          <footer className="mt-10 safe-pb text-center text-xs sm:text-[0.8rem] text-slate-500">
+            {/* Right: Results */}
+            <div className="lg:col-span-6 xl:col-span-6">
+              <section className="mt-6 sm:mt-8 lg:mt-0 lg:flex lg:flex-col lg:min-h-[55vh]">
+                {loading && (
+                  <div className="grid grid-cols-1 gap-4 sm:gap-6 justify-items-stretch">
+                    <SkeletonCard />
+                    <SkeletonCard />
+                    <SkeletonCard />
+                  </div>
+                )}
+
+                {results.length > 0 && (
+                  <div className="grid grid-cols-1 gap-4 sm:gap-6 justify-items-stretch">
+                    {results.map((r, i) => (
+                      <div
+                        key={i}
+                        ref={(el) => {
+                          cardRefs.current[i] = el;
+                        }}
+                        className="backdrop-blur-lg bg-white/80 dark:bg-white/5 ring-1 ring-slate-200/60 dark:ring-white/10 card-border rounded-2xl p-4 sm:p-5 lg:p-6 hover-lift"
+                      >
+                        <div className="grid gap-4 sm:gap-6 lg:grid-cols-[1fr,auto] items-start">
+                          <div>
+                            <div className="mb-1">
+                              <span className="inline-flex items-center gap-2 rounded-full bg-slate-100 dark:bg-white/10 px-3 py-1 text-xs font-medium text-slate-700 dark:text-slate-200">
+                                <IconCalendar className="h-4 w-4" /> {r.date} · {r.session}
+                              </span>
+                            </div>
+                            <div className="text-lg sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">
+                              {r.registration_number}
+                            </div>
+                            <div className="text-slate-600 dark:text-slate-300 text-xs sm:text-sm">{r.department}</div>
+                          </div>
+                          <div className="grid grid-cols-3 gap-2 sm:gap-3 text-center w-full sm:w-auto min-w-[280px]">
+                            <InfoPill icon={<IconMapPin className="h-4 w-4" />} label="Venue" value={r.venue_name} color="cyan" />
+                            <InfoPill icon={<IconDoor className="h-4 w-4" />} label="Room" value={r.room_number} color="emerald" />
+                            <InfoPill icon={<IconChair className="h-4 w-4" />} label="Seat" value={r.seat_number} color="indigo" />
+                          </div>
+                        </div>
+                        <div className="mt-3 sm:mt-4 flex flex-wrap items-center gap-2 no-export justify-start lg:justify-end">
+                          <button
+                            onClick={() => shareViaNativeOrWhatsApp(r)}
+                            className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-3 py-2 transition w-full sm:w-auto justify-center hover-lift"
+                            type="button"
+                            aria-label="Share via WhatsApp or native share"
+                          >
+                            <IconShare className="h-4 w-4" /> Share
+                          </button>
+                          <button
+                            onClick={() => exportPremiumToPng(r, `seat-${r.registration_number}-${r.date}`)}
+                            className="inline-flex items-center gap-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium px-3 py-2 transition dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200 w-full sm:w-auto justify-center hover-lift"
+                            type="button"
+                            aria-label="Download PNG"
+                          >
+                            <IconImage className="h-4 w-4" /> PNG
+                          </button>
+                          <button
+                            onClick={() => exportPremiumToPdf(r, `seat-${r.registration_number}-${r.date}`)}
+                            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium px-3 py-2 transition w-full sm:w-auto justify-center hover-lift"
+                            type="button"
+                            aria-label="Download PDF"
+                          >
+                            <IconPdf className="h-4 w-4" /> PDF
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+            </div>
+          </div>
+
+          {/* Global empty state when there are no results on desktop: place above footer */}
+          {results.length === 0 && !loading && (
+            <div className="mt-8 text-center text-slate-600 dark:text-slate-400">
+              <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 dark:bg-white/10">
+                <IconSearch className="h-5 w-5" />
+              </div>
+              Start by entering your registration and picking a date.
+            </div>
+          )}
+
+          <footer className="mt-8 safe-pb text-center text-xs sm:text-[0.8rem] text-slate-500">
             Data is fetched from the official SRM exam portal in real-time.
           </footer>
         </div>
