@@ -332,7 +332,7 @@ export default function Home() {
                         No Seat Data Found
                       </h3>
                       <p className="text-xs sm:text-sm lg:text-base text-slate-600 dark:text-slate-400 mb-4 sm:mb-6 max-w-md mx-auto leading-relaxed px-2">
-                        We couldn't find any seat allocation for the provided registration number and date. Please verify your details and try again.
+                        We couldn&apos;t find any seat allocation for the provided registration number and date. Please verify your details and try again.
                       </p>
                       <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-3 lg:gap-4 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
                         <div className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/50 w-full sm:w-auto">
