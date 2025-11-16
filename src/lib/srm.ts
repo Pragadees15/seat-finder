@@ -53,23 +53,76 @@ function joinUrl(base: string, action: string): string {
 
 function parseRoomInfoFromDiv($: cheerio.CheerioAPI, div: cheerio.Cheerio<AnyNode>) {
   const info = { room_number: 'Unknown', exam_date: 'Unknown', exam_session: 'Unknown' };
-  const ds = div.find('#datessesinfo');
-  if (!ds || ds.length === 0) return info;
+  
+  // If div itself is #datessesinfo, use it directly
+  let ds = div.is('#datessesinfo') ? div : div.find('#datessesinfo').first();
+  if (!ds || ds.length === 0) {
+    // Try to get text from div itself
+    ds = div;
+  }
+  
+  // Get text from h4 or the div itself
   const h4 = ds.find('h4');
-  const text = h4.text().trim();
+  const text = (h4.length > 0 ? h4.text() : ds.text()).trim();
+  
+  if (!text) return info;
+  
+  // Enhanced parsing with multiple patterns
   const findAfter = (label: string, length: number) => {
-    const idx = text.indexOf(label);
+    const idx = text.toUpperCase().indexOf(label.toUpperCase());
     if (idx === -1) return undefined;
-    const slice = text.slice(idx + length, idx + length + 20).trim();
-    const spaceIdx = slice.indexOf(' ');
-    return spaceIdx !== -1 ? slice.slice(0, spaceIdx) : slice;
+    const slice = text.slice(idx + length).trim();
+    // Find the end - either space, newline, or end of string
+    const endMatch = slice.match(/^([^\s\n]+)/);
+    return endMatch ? endMatch[1] : slice.slice(0, 20).trim();
   };
-  const rn = findAfter('ROOM NO:', 8);
-  const dt = findAfter('DATE : ', 7);
-  const ss = findAfter('SESSION : ', 10);
-  if (rn) info.room_number = rn;
-  if (dt) info.exam_date = dt;
-  if (ss) info.exam_session = ss;
+  
+  // Try multiple room number patterns
+  const roomPatterns = [
+    { label: 'ROOM NO:', length: 8 },
+    { label: 'ROOM NO', length: 7 },
+    { label: 'ROOM:', length: 5 },
+    { label: 'ROOM', length: 4 },
+  ];
+  
+  for (const pattern of roomPatterns) {
+    const rn = findAfter(pattern.label, pattern.length);
+    if (rn && rn !== 'Unknown') {
+      info.room_number = rn;
+      break;
+    }
+  }
+  
+  // Date patterns
+  const datePatterns = [
+    { label: 'DATE : ', length: 7 },
+    { label: 'DATE:', length: 5 },
+    { label: 'DATE', length: 4 },
+  ];
+  
+  for (const pattern of datePatterns) {
+    const dt = findAfter(pattern.label, pattern.length);
+    if (dt && dt !== 'Unknown') {
+      info.exam_date = dt;
+      break;
+    }
+  }
+  
+  // Session patterns
+  const sessionPatterns = [
+    { label: 'SESSION : ', length: 10 },
+    { label: 'SESSION:', length: 8 },
+    { label: 'SESSION', length: 7 },
+  ];
+  
+  for (const pattern of sessionPatterns) {
+    const ss = findAfter(pattern.label, pattern.length);
+    if (ss && ss !== 'Unknown') {
+      info.exam_session = ss;
+      break;
+    }
+  }
+  
   return info;
 }
 
@@ -93,9 +146,14 @@ function extractFromMaintable(
     const row = $(rows[i]);
     const cells = row.find('td').toArray();
     if (cells.length < 6) continue;
-    const texts = cells.slice(0, 6).map((c) => $(c).text().trim());
+    const texts = cells.slice(0, 6).map((c) => $(c).text().trim().replace(/\s+/g, ' '));
     const [dept1, seat1, reg1, dept2, seat2, reg2] = texts;
-    if (dept1 && seat1 && reg1) {
+    
+    // Clean registration numbers - remove any extra whitespace
+    const cleanReg1 = reg1 ? reg1.trim().replace(/\s+/g, '') : '';
+    const cleanReg2 = reg2 ? reg2.trim().replace(/\s+/g, '') : '';
+    
+    if (dept1 && seat1 && cleanReg1) {
       records.push({
         date: ctx.date,
         session: ctx.session,
@@ -104,13 +162,13 @@ function extractFromMaintable(
         exam_session: room.exam_session,
         department: dept1,
         seat_number: seat1,
-        registration_number: reg1,
+        registration_number: cleanReg1,
         venue_code: ctx.venue,
         venue_name: VENUE_NAMES[ctx.venue],
         extracted_at: nowIso,
       });
     }
-    if (dept2 && seat2 && reg2) {
+    if (dept2 && seat2 && cleanReg2) {
       records.push({
         date: ctx.date,
         session: ctx.session,
@@ -119,7 +177,7 @@ function extractFromMaintable(
         exam_session: room.exam_session,
         department: dept2,
         seat_number: seat2,
-        registration_number: reg2,
+        registration_number: cleanReg2,
         venue_code: ctx.venue,
         venue_name: VENUE_NAMES[ctx.venue],
         extracted_at: nowIso,
@@ -127,6 +185,179 @@ function extractFromMaintable(
     }
   }
 
+  return records;
+}
+
+function extractFromRoomSections($: cheerio.CheerioAPI, root: cheerio.Cheerio<AnyNode>, ctx: { date: string; session: SessionCode; venue: VenueCode }): SeatRecord[] {
+  const records: SeatRecord[] = [];
+  const nowIso = new Date().toISOString();
+  
+  // Find all tables with id="maintable"
+  const tables = root.find('table#maintable').toArray();
+  
+  for (const tableEl of tables) {
+    const $table = $(tableEl);
+    
+    // Try to find the associated datessesinfo div
+    // Strategy: Look backwards through siblings, then check parent and all its children
+    let roomInfoDiv: cheerio.Cheerio<AnyNode> | null = null;
+    
+    // First, try looking backwards through siblings
+    let current: cheerio.Cheerio<AnyNode> = $table.prev();
+    for (let i = 0; i < 15 && current.length > 0; i++) {
+      if (current.is('#datessesinfo')) {
+        roomInfoDiv = current;
+        break;
+      }
+      const ds = current.find('#datessesinfo').first();
+      if (ds.length > 0) {
+        roomInfoDiv = $(ds);
+        break;
+      }
+      current = current.prev();
+    }
+    
+    // If not found, search in parent and all its previous siblings
+    if (!roomInfoDiv || roomInfoDiv.length === 0) {
+      const parent = $table.parent();
+      // Check parent's previous siblings
+      let parentSibling = parent.prev();
+      for (let i = 0; i < 10 && parentSibling.length > 0; i++) {
+        const ds = parentSibling.find('#datessesinfo').first();
+        if (ds.length > 0) {
+          roomInfoDiv = $(ds);
+          break;
+        }
+        if (parentSibling.is('#datessesinfo')) {
+          roomInfoDiv = parentSibling;
+          break;
+        }
+        parentSibling = parentSibling.prev();
+      }
+      
+      // Also check within parent
+      if (!roomInfoDiv || roomInfoDiv.length === 0) {
+        const ds = parent.find('#datessesinfo').first();
+        if (ds.length > 0) {
+          roomInfoDiv = $(ds);
+        }
+      }
+    }
+    
+    // Additional strategy: Find the h2#heading1 before this table, then find datessesinfo after it
+    if (!roomInfoDiv || roomInfoDiv.length === 0) {
+      let searchBack = $table.prev();
+      let foundHeading = false;
+      for (let i = 0; i < 30 && searchBack.length > 0; i++) {
+        if (searchBack.is('h2#heading1') || searchBack.find('h2#heading1').length > 0) {
+          foundHeading = true;
+          // Now search forward from this heading to find datessesinfo
+          let searchForward = searchBack.next();
+          for (let j = 0; j < 10 && searchForward.length > 0; j++) {
+            if (searchForward.is('#datessesinfo')) {
+              roomInfoDiv = searchForward;
+              break;
+            }
+            const ds = searchForward.find('#datessesinfo').first();
+            if (ds.length > 0) {
+              roomInfoDiv = $(ds);
+              break;
+            }
+            searchForward = searchForward.next();
+          }
+          break;
+        }
+        searchBack = searchBack.prev();
+      }
+    }
+    
+    // Parse room info
+    let room = { room_number: 'Unknown', exam_date: ctx.date, exam_session: ctx.session as SessionCode };
+    if (roomInfoDiv && roomInfoDiv.length > 0) {
+      const parsed = parseRoomInfoFromDiv($, roomInfoDiv);
+      room = {
+        room_number: parsed.room_number,
+        exam_date: parsed.exam_date,
+        exam_session: (parsed.exam_session === 'FN' || parsed.exam_session === 'AN' ? parsed.exam_session : ctx.session) as SessionCode,
+      };
+    }
+    
+    // Enhanced fallback: search in surrounding text more thoroughly
+    if (room.room_number === 'Unknown') {
+      // Get all text before this table
+      let searchText = '';
+      let searchElement: cheerio.Cheerio<AnyNode> = $table.prev();
+      for (let i = 0; i < 20 && searchElement.length > 0; i++) {
+        searchText = searchElement.text() + ' ' + searchText;
+        searchElement = searchElement.prev();
+      }
+      searchText = ($table.parent().text() || '') + ' ' + searchText;
+      searchText = searchText.toUpperCase();
+      
+      // Try multiple patterns
+      const patterns = [
+        /ROOM\s*NO\s*:?\s*([A-Z0-9-]+)/,
+        /ROOM\s*:?\s*([A-Z0-9-]+)/,
+        /ROOM\s*NO\.?\s*:?\s*([A-Z0-9-]+)/,
+      ];
+      
+      for (const pattern of patterns) {
+        const match = searchText.match(pattern);
+        if (match && match[1]) {
+          room.room_number = match[1].trim();
+          break;
+        }
+      }
+    }
+    
+    // Extract records from this table
+    const tbody = $table.find('tbody');
+    const rows = (tbody.length ? tbody.find('tr') : $table.find('tr')).toArray();
+    
+      for (let i = 1; i < rows.length; i++) {
+        const row = $(rows[i]);
+        const cells = row.find('td').toArray();
+        if (cells.length < 6) continue;
+        const texts = cells.slice(0, 6).map((c) => $(c).text().trim().replace(/\s+/g, ' '));
+        const [dept1, seat1, reg1, dept2, seat2, reg2] = texts;
+        
+        // Clean registration numbers - remove any extra whitespace
+        const cleanReg1 = reg1 ? reg1.trim().replace(/\s+/g, '') : '';
+        const cleanReg2 = reg2 ? reg2.trim().replace(/\s+/g, '') : '';
+        
+        if (dept1 && seat1 && cleanReg1) {
+          records.push({
+            date: ctx.date,
+            session: ctx.session,
+            room_number: room.room_number,
+            exam_date: room.exam_date,
+            exam_session: room.exam_session,
+            department: dept1,
+            seat_number: seat1,
+            registration_number: cleanReg1,
+            venue_code: ctx.venue,
+            venue_name: VENUE_NAMES[ctx.venue],
+            extracted_at: nowIso,
+          });
+        }
+        if (dept2 && seat2 && cleanReg2) {
+          records.push({
+            date: ctx.date,
+            session: ctx.session,
+            room_number: room.room_number,
+            exam_date: room.exam_date,
+            exam_session: room.exam_session,
+            department: dept2,
+            seat_number: seat2,
+            registration_number: cleanReg2,
+            venue_code: ctx.venue,
+            venue_name: VENUE_NAMES[ctx.venue],
+            extracted_at: nowIso,
+          });
+        }
+      }
+  }
+  
   return records;
 }
 
@@ -153,10 +384,12 @@ function extractFallback($: cheerio.CheerioAPI, root: cheerio.Cheerio<AnyNode>, 
 
     for (let i = 1; i < bodyRows.length; i++) {
       const row = $(bodyRows[i]);
-      const cells = row.find('td,th').toArray().map((c) => $(c).text().trim());
+      const cells = row.find('td,th').toArray().map((c) => $(c).text().trim().replace(/\s+/g, ' '));
       if (cells.length >= 6) {
         const [d1, s1, r1, d2, s2, r2] = cells;
-        if (d1 && s1 && r1) {
+        const cleanR1 = r1 ? r1.trim().replace(/\s+/g, '') : '';
+        const cleanR2 = r2 ? r2.trim().replace(/\s+/g, '') : '';
+        if (d1 && s1 && cleanR1) {
           records.push({
             date: ctx.date,
             session: ctx.session,
@@ -165,13 +398,13 @@ function extractFallback($: cheerio.CheerioAPI, root: cheerio.Cheerio<AnyNode>, 
             exam_session,
             department: d1,
             seat_number: s1,
-            registration_number: r1,
+            registration_number: cleanR1,
             venue_code: ctx.venue,
             venue_name: VENUE_NAMES[ctx.venue],
             extracted_at: nowIso,
           });
         }
-        if (d2 && s2 && r2) {
+        if (d2 && s2 && cleanR2) {
           records.push({
             date: ctx.date,
             session: ctx.session,
@@ -180,7 +413,7 @@ function extractFallback($: cheerio.CheerioAPI, root: cheerio.Cheerio<AnyNode>, 
             exam_session,
             department: d2,
             seat_number: s2,
-            registration_number: r2,
+            registration_number: cleanR2,
             venue_code: ctx.venue,
             venue_name: VENUE_NAMES[ctx.venue],
             extracted_at: nowIso,
@@ -188,7 +421,8 @@ function extractFallback($: cheerio.CheerioAPI, root: cheerio.Cheerio<AnyNode>, 
         }
       } else if (cells.length >= 3) {
         const [dept, seat, reg] = cells;
-        if (dept && seat && reg) {
+        const cleanReg = reg ? reg.trim().replace(/\s+/g, '') : '';
+        if (dept && seat && cleanReg) {
           records.push({
             date: ctx.date,
             session: ctx.session,
@@ -197,7 +431,7 @@ function extractFallback($: cheerio.CheerioAPI, root: cheerio.Cheerio<AnyNode>, 
             exam_session,
             department: dept,
             seat_number: seat,
-            registration_number: reg,
+            registration_number: cleanReg,
             venue_code: ctx.venue,
             venue_name: VENUE_NAMES[ctx.venue],
             extracted_at: nowIso,
@@ -252,13 +486,22 @@ async function fetchVenueRecords(params: { date: string; session: SessionCode; v
   const contentDivs = $('div.content-and-table');
   const ctx = { date, session, venue } as const;
   let all: SeatRecord[] = [];
+  
   if (contentDivs && contentDivs.length > 0) {
+    // Standard structure with content-and-table divs
     contentDivs.each((_i, el) => {
       const div = $(el);
       all = all.concat(extractFromMaintable($, div, ctx));
     });
   } else {
-    all = extractFallback($, $.root(), ctx);
+    // Try to extract from room sections (h2 headings marking room sections)
+    const roomSections = extractFromRoomSections($, $.root(), ctx);
+    if (roomSections.length > 0) {
+      all = roomSections;
+    } else {
+      // Fallback to generic table extraction
+      all = extractFallback($, $.root(), ctx);
+    }
   }
   return all;
 }
@@ -283,7 +526,8 @@ export async function searchSeatByRollAndDate(params: {
     .flatMap((r) => r.value);
 
   if (!rollNumber) return flat;
-  const q = rollNumber.toLowerCase();
+  // Clean the search query - remove whitespace and convert to lowercase
+  const q = rollNumber.trim().replace(/\s+/g, '').toLowerCase();
   return flat.filter((r) => r.registration_number.toLowerCase().includes(q));
 }
 
