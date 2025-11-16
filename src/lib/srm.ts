@@ -23,7 +23,7 @@ const VENUE_URLS: Record<VenueCode, string> = {
   tp: 'https://examcell.srmist.edu.in/tp/seating/bench/get_datewise_report.php',
   bio: 'https://examcell.srmist.edu.in/bio/seating/bench/get_datewise_report.php',
   ub: 'https://examcell.srmist.edu.in/ub/seating/bench/get_datewise_report.php',
-  tp2: 'https://examcell.srmist.edu.in/tp2/bench/get_datewise_report.php',
+  tp2: 'https://examcell.srmist.edu.in/tp2/seating/bench/get_datewise_report.php',
 };
 
 const VENUE_NAMES: Record<VenueCode, string> = {
