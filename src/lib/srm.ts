@@ -1,7 +1,7 @@
 import * as cheerio from 'cheerio';
 import type { AnyNode } from 'domhandler';
 
-export type VenueCode = 'main' | 'tp' | 'bio' | 'ub' | 'tp2';
+export type VenueCode = 'main' | 'tp' | 'bio' | 'ub' | 'tp2' | 'fshet';
 export type SessionCode = 'FN' | 'AN';
 
 export interface SeatRecord {
@@ -24,6 +24,7 @@ const VENUE_URLS: Record<VenueCode, string> = {
   bio: 'https://examcell.srmist.edu.in/bio/seating/bench/get_datewise_report.php',
   ub: 'https://examcell.srmist.edu.in/ub/seating/bench/get_datewise_report.php',
   tp2: 'https://examcell.srmist.edu.in/tp2/seating/bench/get_datewise_report.php',
+  fshet: 'https://examcell.srmist.edu.in/fshet/seating/bench/get_datewise_report.php',
 };
 
 const VENUE_NAMES: Record<VenueCode, string> = {
@@ -32,6 +33,7 @@ const VENUE_NAMES: Record<VenueCode, string> = {
   bio: 'Biotech and Architecture',
   ub: 'University Building',
   tp2: 'Tech Park 2',
+  fshet: 'FSHET',
 };
 
 const COMMON_HEADERS: HeadersInit = {
@@ -512,7 +514,7 @@ export async function searchSeatByRollAndDate(params: {
 }): Promise<SeatRecord[]> {
   const { date, rollNumber } = params;
   const sessions: SessionCode[] = ['FN', 'AN'];
-  const venues: VenueCode[] = ['main', 'tp', 'tp2', 'bio', 'ub'];
+  const venues: VenueCode[] = ['main', 'tp', 'tp2', 'bio', 'ub', 'fshet'];
 
   const jobs: Promise<SeatRecord[]>[] = [];
   for (const s of sessions) {
