@@ -121,7 +121,7 @@ function mountPremiumNode(info: PremiumSeatInfo): { container: HTMLDivElement; r
     React.createElement(
       React.StrictMode,
       null,
-      React.createElement("div", { style: { background: "#ffffff" } }, React.createElement(ExamCardPremium, { info }))
+      React.createElement("div", { style: { background: "#000000" } }, React.createElement(ExamCardPremium, { info }))
     )
   );
   return { container, root };
@@ -149,12 +149,17 @@ function toPremiumInfo(r: ShareableResult): PremiumSeatInfo {
 export async function exportPremiumToPng(r: ShareableResult, filename: string): Promise<void> {
   const info = toPremiumInfo(r);
   const { container, root } = mountPremiumNode(info);
-  // Wait a tick for layout
-  await new Promise((res) => setTimeout(res, 50));
+  // Wait for layout and rendering
+  await new Promise((res) => setTimeout(res, 100));
   try {
     const node = container.firstElementChild as HTMLElement | null;
     const target = node ? (node.firstElementChild as HTMLElement | null) : null; // inner wrapper
-    const dataUrl = await toPng(target || container, { cacheBust: true, pixelRatio: 2, backgroundColor: "#ffffff" });
+    const dataUrl = await toPng(target || container, { 
+      cacheBust: true, 
+      pixelRatio: 3, 
+      backgroundColor: "#000000", // Black background for dark theme
+      quality: 1.0
+    });
     const link = document.createElement("a");
     link.download = filename.endsWith(".png") ? filename : `${filename}.png`;
     link.href = dataUrl;
@@ -167,20 +172,29 @@ export async function exportPremiumToPng(r: ShareableResult, filename: string): 
 export async function exportPremiumToPdf(r: ShareableResult, filename: string): Promise<void> {
   const info = toPremiumInfo(r);
   const { container, root } = mountPremiumNode(info);
-  await new Promise((res) => setTimeout(res, 50));
+  await new Promise((res) => setTimeout(res, 100));
   try {
     const node = container.firstElementChild as HTMLElement | null;
     const target = node ? (node.firstElementChild as HTMLElement | null) : null;
-    const dataUrl = await toPng(target || container, { cacheBust: true, pixelRatio: 2, backgroundColor: "#ffffff" });
+    const dataUrl = await toPng(target || container, { 
+      cacheBust: true, 
+      pixelRatio: 3, 
+      backgroundColor: "#000000", // Black background for dark theme
+      quality: 1.0
+    });
     const img = new Image();
     img.src = dataUrl;
     await img.decode().catch(() => {});
 
     const imgWidth = img.naturalWidth;
     const imgHeight = img.naturalHeight;
-    const pdf = new jsPDF({ orientation: imgWidth >= imgHeight ? "l" : "p", unit: "pt", format: "a4" });
+    // Use landscape orientation for business card format
+    const pdf = new jsPDF({ orientation: "l", unit: "pt", format: "a4" });
     const pageWidth = pdf.internal.pageSize.getWidth();
     const pageHeight = pdf.internal.pageSize.getHeight();
+    // Fill page with black background
+    pdf.setFillColor(0, 0, 0);
+    pdf.rect(0, 0, pageWidth, pageHeight, "F");
     const scale = Math.min(pageWidth / imgWidth, pageHeight / imgHeight);
     const renderWidth = imgWidth * scale;
     const renderHeight = imgHeight * scale;

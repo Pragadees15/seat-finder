@@ -249,10 +249,8 @@ function extractFromRoomSections($: cheerio.CheerioAPI, root: cheerio.Cheerio<An
     // Additional strategy: Find the h2#heading1 before this table, then find datessesinfo after it
     if (!roomInfoDiv || roomInfoDiv.length === 0) {
       let searchBack = $table.prev();
-      let foundHeading = false;
       for (let i = 0; i < 30 && searchBack.length > 0; i++) {
         if (searchBack.is('h2#heading1') || searchBack.find('h2#heading1').length > 0) {
-          foundHeading = true;
           // Now search forward from this heading to find datessesinfo
           let searchForward = searchBack.next();
           for (let j = 0; j < 10 && searchForward.length > 0; j++) {

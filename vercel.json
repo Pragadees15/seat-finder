@@ -5,8 +5,7 @@
   "outputDirectory": ".next",
   "functions": {
     "src/app/api/search/route.ts": {
-      "maxDuration": 20,
-      "memory": 1024
+      "maxDuration": 20
     }
   }
 }

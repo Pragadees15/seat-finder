@@ -53,7 +53,7 @@ export function DatePicker({
           type="button"
           variant="outline"
           className={cn(
-            "w-full justify-start text-left font-normal h-12 rounded-xl",
+            "w-full justify-start text-left font-normal h-11 sm:h-12 rounded-xl sm:rounded-2xl border-border bg-input text-sm sm:text-base",
             !selectedDate && "text-muted-foreground",
             className
           )}

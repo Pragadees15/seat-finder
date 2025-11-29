@@ -12,243 +12,428 @@ export type PremiumSeatInfo = {
   session: "FN" | "AN";
 };
 
-const COLORS = {
-  navy: "#0D1B2A",
-  blue: "#1B4B73",
-  green: "#2E8B57",
-  gold: "#FFD700",
-  light_gray: "#F8FAFC",
-  dark_gray: "#2D3748",
-  medium_gray: "#4A5568",
-  border: "#E1E5E9",
-};
-
 function sessionName(code: "FN" | "AN"): string {
   return code === "FN" ? "Forenoon" : "Afternoon";
 }
 
+function sessionTime(code: "FN" | "AN"): string {
+  return code === "FN" ? "10:00 AM - 01:00 PM" : "02:00 PM - 05:00 PM";
+}
+
 /**
- * Premium exam card designed to mirror export_utils.py PDF structure.
- * Sized for A4 portrait at ~96dpi width. Use with html-to-image for PNG/PDF.
+ * Apple-style dark themed business card.
+ * Minimal, elegant design with premium aesthetics.
  */
 export function ExamCardPremium(props: { info: PremiumSeatInfo }) {
   const { info } = props;
   const sName = sessionName(info.session);
+  const sTime = sessionTime(info.session);
   const venue = info.venue_name || "Main Campus";
 
-  const now = new Date();
-  const pad = (n: number) => (n < 10 ? `0${n}` : `${n}`);
-  const genDate = `${pad(now.getDate())} ${now.toLocaleString(undefined, { month: "long" })} ${now.getFullYear()} at ${pad(
-    now.getHours()
-  )}:${pad(now.getMinutes())}`;
-  const refCode = `SRM-SEAT-${info.registration_number.slice(-6)}-${now
-    .toISOString()
-    .slice(0, 10)
-    .replace(/-/g, "")}`;
-
-  const scheduleLine = info.session === "FN" ? "🌅 Forenoon Session: 10:00 AM - 01:00 PM" : "🌇 Afternoon Session: 02:00 PM - 05:00 PM";
-
   return (
     <div
       style={{
-        width: 794, // ~A4 width at 96dpi
-        background: "#ffffff",
-        color: COLORS.dark_gray,
-        fontFamily: "Helvetica, Arial, ui-sans-serif, system-ui",
-        padding: 24,
+        width: 1050,
+        height: 650,
+        background: "linear-gradient(135deg, #0a0a0a 0%, #000000 50%, #0a0a0a 100%)",
+        borderRadius: 32,
+        padding: 40,
+        fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif",
+        color: "#ffffff",
+        position: "relative",
+        overflow: "hidden",
+        boxShadow: "0 25px 80px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.05)",
+        display: "flex",
+        flexDirection: "column",
       }}
     >
-      {/* Header */}
-      <div style={{ textAlign: "center", color: COLORS.navy }}>
-        <div style={{ fontSize: 24, fontWeight: 700, marginBottom: 12 }}>
-          SRM INSTITUTE OF SCIENCE AND TECHNOLOGY
-        </div>
-        <div style={{ fontSize: 18, fontWeight: 700, color: COLORS.blue, marginBottom: 24 }}>EXAMINATION SEAT ALLOCATION</div>
-      </div>
-
-      {/* Section: Student Information */}
-      <SectionHeader>📋 STUDENT INFORMATION</SectionHeader>
-      <Table
-        rows={[
-          [Label("Registration Number:"), HighlightValue(info.registration_number, COLORS.green)],
-          [Label("Department:"), Value(info.department)],
-        ]}
-        colWidths={[180, 520 - 20]}
-      />
-
-      {/* Section: Examination Details */}
-      <div style={{ height: 20 }} />
-      <SectionHeader>🎓 EXAMINATION DETAILS</SectionHeader>
-      <Table
-        rows={[
-          [Label("📅 Examination Date:"), Value(info.date)],
-          [Label("⏰ Session:"), Value(`${sName} (${info.session})`)],
-          [Label("🏫 Venue:"), HighlightValue(venue, COLORS.blue)],
-          [Label("🏢 Room Number:"), HighlightValue(info.room_number, COLORS.green)],
-          [Label("💺 Seat Number:"), HighlightValue(info.seat_number, COLORS.green)],
-        ]}
-        colWidths={[180, 520 - 20]}
-      />
-
-      {/* Section: Schedule */}
-      <div style={{ height: 30 }} />
-      <SectionHeader>⏰ EXAMINATION SCHEDULE</SectionHeader>
-      <SingleColBox
-        lines={[scheduleLine, "⏳ Duration: 3 Hours", "📝 Instructions: Report 30 minutes before exam time"]}
-      />
-
-      {/* Section: Instructions */}
-      <div style={{ height: 30 }} />
-      <SectionHeader>📋 IMPORTANT INSTRUCTIONS</SectionHeader>
-      <Table
-        rows={[
-          [BoldKey("✅ Arrival Time:"), Value("Report 30 minutes before exam time")],
-          [BoldKey("🆔 Required Documents:"), Value("Valid ID card and Hall Ticket")],
-          [BoldKey("📱 Mobile Phones:"), Value("Not allowed inside examination hall")],
-          [BoldKey("📝 Writing Materials:"), Value("Bring your own pen and pencil")],
-          [BoldKey("⏰ Entry Guidelines:"), Value("Late entry not permitted after exam starts")],
-        ]}
-        colWidths={[200, 500 - 20]}
-      />
-
-      {/* Footer Divider */}
-      <div style={{ height: 24 }} />
+      {/* Modern gradient overlays */}
       <div
         style={{
-          borderTop: `2px solid ${COLORS.border}`,
-          margin: "8px 0",
+          position: "absolute",
+          top: 0,
+          left: 0,
+          right: 0,
+          height: "50%",
+          background: "radial-gradient(ellipse 80% 50% at 50% 0%, rgba(99, 102, 241, 0.08) 0%, transparent 100%)",
+          pointerEvents: "none",
         }}
       />
-      <div style={{ height: 12 }} />
-
-      {/* Footer */}
-      <Table
-        rows={[
-          [BoldKey("📅 Generated:"), SmallValue(genDate)],
-          [BoldKey("🏢 Source:"), SmallValue("SRM Exam Seat Finder - Official Portal")],
-          [BoldKey("⚠️ Note:"), SmallValue("Computer-generated document. No signature required.")],
-          [BoldKey("📋 Reference:"), SmallValue(refCode)],
-        ]}
-        colWidths={[180, 520 - 20]}
-        size="sm"
+      <div
+        style={{
+          position: "absolute",
+          bottom: 0,
+          right: 0,
+          width: "40%",
+          height: "40%",
+          background: "radial-gradient(circle, rgba(139, 92, 246, 0.06) 0%, transparent 70%)",
+          pointerEvents: "none",
+        }}
       />
-    </div>
-  );
-}
+      {/* Subtle grid texture */}
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          backgroundImage: "linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px)",
+          backgroundSize: "40px 40px",
+          pointerEvents: "none",
+          opacity: 0.3,
+        }}
+      />
 
-function SectionHeader({ children }: { children: React.ReactNode }) {
-  return (
-    <div
-      style={{
-        fontSize: 16,
-        fontWeight: 700,
-        color: COLORS.navy,
-        background: COLORS.light_gray,
-        padding: "8px 10px",
-      }}
-    >
-      {children}
-    </div>
-  );
-}
-
-function Label(text: string) {
-  return (
-    <div style={{ color: COLORS.medium_gray, fontWeight: 700, fontSize: 12, lineHeight: 1.3 }}>{text}</div>
-  );
-}
-
-function BoldKey(text: string) {
-  return (
-    <div style={{ color: COLORS.navy, fontWeight: 700, fontSize: 11, lineHeight: 1.3 }}>{text}</div>
-  );
-}
-
-function Value(text: string) {
-  return <div style={{ color: COLORS.dark_gray, fontSize: 14, lineHeight: 1.35 }}>{text}</div>;
-}
-
-function SmallValue(text: string) {
-  return <div style={{ color: COLORS.dark_gray, fontSize: 12, lineHeight: 1.35 }}>{text}</div>;
-}
-
-function HighlightValue(text: string, bg: string) {
-  return (
-    <div
-      style={{
-        color: "#ffffff",
-        fontWeight: 700,
-        fontSize: 14,
-        background: bg,
-        padding: "8px 10px",
-        borderRadius: 2,
-        textAlign: "left",
-      }}
-    >
-      {text}
-    </div>
-  );
-}
-
-function SingleColBox({ lines }: { lines: string[] }) {
-  return (
-    <div
-      style={{
-        background: COLORS.light_gray,
-        border: `1px solid ${COLORS.border}`,
-        color: COLORS.blue,
-        padding: 15,
-        fontSize: 12,
-        lineHeight: 1.4,
-      }}
-    >
-      {lines.map((l, i) => (
-        <div key={i} style={{ margin: i === 0 ? 0 : "6px 0 0" }}>
-          {l}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function Table(props: {
-  rows: React.ReactNode[][];
-  colWidths: [number, number];
-  size?: "sm" | "md";
-}) {
-  const { rows, colWidths, size = "md" } = props;
-  const cellPad = size === "sm" ? 8 : 12;
-  const fontSize = size === "sm" ? 11 : 12;
-  return (
-    <div
-      style={{
-        width: "100%",
-        border: `1px solid ${COLORS.border}`,
-        borderRadius: 2,
-        overflow: "hidden",
-      }}
-    >
-      {rows.map((r, i) => (
-        <div
-          key={i}
-          style={{
-            display: "grid",
-            gridTemplateColumns: `${colWidths[0]}px ${colWidths[1]}px`,
-            borderBottom: i === rows.length - 1 ? "none" : `1px solid ${COLORS.border}`,
-          }}
-        >
+      {/* Content Container */}
+      <div style={{ position: "relative", zIndex: 1, flex: 1, display: "flex", flexDirection: "column" }}>
+        {/* Header Section */}
+        <div style={{ marginBottom: 32 }}>
           <div
             style={{
-              padding: cellPad,
-              borderRight: `1px solid ${COLORS.border}`,
-              fontSize,
+              fontSize: 9,
+              fontWeight: 500,
+              letterSpacing: "2px",
+              textTransform: "uppercase",
+              color: "rgba(255, 255, 255, 0.45)",
+              marginBottom: 8,
             }}
           >
-            {r[0]}
+            SRM INSTITUTE OF SCIENCE AND TECHNOLOGY
           </div>
-          <div style={{ padding: cellPad, fontSize }}>{r[1]}</div>
+          <div
+            style={{
+              fontSize: 38,
+              fontWeight: 700,
+              letterSpacing: "-0.8px",
+              lineHeight: 1.05,
+              background: "linear-gradient(135deg, #ffffff 0%, rgba(255, 255, 255, 0.85) 100%)",
+              WebkitBackgroundClip: "text",
+              WebkitTextFillColor: "transparent",
+              backgroundClip: "text",
+            }}
+          >
+            Examination Pass
+          </div>
         </div>
-      ))}
+
+        {/* Main Content Grid */}
+        <div style={{ flex: 1, display: "grid", gridTemplateColumns: "1.3fr 1fr", gap: 32 }}>
+          {/* Left Column - Student Information */}
+          <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+            {/* Registration Number Card */}
+            <div
+              style={{
+                background: "rgba(255, 255, 255, 0.03)",
+                border: "1px solid rgba(255, 255, 255, 0.08)",
+                borderRadius: 18,
+                padding: 20,
+                backdropFilter: "blur(10px)",
+                position: "relative",
+                overflow: "hidden",
+              }}
+            >
+              <div
+                style={{
+                  position: "absolute",
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: "1px",
+                  background: "linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent)",
+                }}
+              />
+              <div
+                style={{
+                  fontSize: 9,
+                  fontWeight: 600,
+                  letterSpacing: "1.2px",
+                  textTransform: "uppercase",
+                  color: "rgba(255, 255, 255, 0.45)",
+                  marginBottom: 10,
+                }}
+              >
+                Registration Number
+              </div>
+              <div
+                style={{
+                  fontSize: 32,
+                  fontWeight: 700,
+                  letterSpacing: "-0.5px",
+                  fontFamily: "'SF Mono', 'Monaco', 'Menlo', monospace",
+                  background: "linear-gradient(135deg, #ffffff 0%, rgba(255, 255, 255, 0.9) 100%)",
+                  WebkitBackgroundClip: "text",
+                  WebkitTextFillColor: "transparent",
+                  backgroundClip: "text",
+                  marginBottom: 8,
+                }}
+              >
+                {info.registration_number}
+              </div>
+              <div
+                style={{
+                  fontSize: 15,
+                  fontWeight: 500,
+                  color: "rgba(255, 255, 255, 0.75)",
+                  letterSpacing: "-0.2px",
+                }}
+              >
+                {info.department}
+              </div>
+            </div>
+
+            {/* Date & Session Card */}
+            <div
+              style={{
+                background: "rgba(255, 255, 255, 0.03)",
+                border: "1px solid rgba(255, 255, 255, 0.08)",
+                borderRadius: 18,
+                padding: 20,
+                backdropFilter: "blur(10px)",
+                position: "relative",
+                overflow: "hidden",
+              }}
+            >
+              <div
+                style={{
+                  position: "absolute",
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: "1px",
+                  background: "linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent)",
+                }}
+              />
+              <div
+                style={{
+                  fontSize: 9,
+                  fontWeight: 600,
+                  letterSpacing: "1.2px",
+                  textTransform: "uppercase",
+                  color: "rgba(255, 255, 255, 0.45)",
+                  marginBottom: 10,
+                }}
+              >
+                Examination Date
+              </div>
+              <div
+                style={{
+                  fontSize: 26,
+                  fontWeight: 700,
+                  letterSpacing: "-0.3px",
+                  color: "#ffffff",
+                  marginBottom: 8,
+                }}
+              >
+                {info.date}
+              </div>
+              <div
+                style={{
+                  display: "inline-block",
+                  background: "rgba(99, 102, 241, 0.15)",
+                  border: "1px solid rgba(99, 102, 241, 0.3)",
+                  borderRadius: 6,
+                  padding: "4px 10px",
+                  fontSize: 12,
+                  fontWeight: 600,
+                  color: "rgba(196, 181, 253, 1)",
+                  marginBottom: 6,
+                }}
+              >
+                {sName}
+              </div>
+              <div
+                style={{
+                  fontSize: 13,
+                  fontWeight: 400,
+                  color: "rgba(255, 255, 255, 0.55)",
+                  letterSpacing: "-0.1px",
+                }}
+              >
+                {sTime}
+              </div>
+            </div>
+
+            {/* Venue Card */}
+            <div
+              style={{
+                background: "rgba(255, 255, 255, 0.03)",
+                border: "1px solid rgba(255, 255, 255, 0.08)",
+                borderRadius: 18,
+                padding: 20,
+                backdropFilter: "blur(10px)",
+                position: "relative",
+                overflow: "hidden",
+              }}
+            >
+              <div
+                style={{
+                  position: "absolute",
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: "1px",
+                  background: "linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent)",
+                }}
+              />
+              <div
+                style={{
+                  fontSize: 9,
+                  fontWeight: 600,
+                  letterSpacing: "1.2px",
+                  textTransform: "uppercase",
+                  color: "rgba(255, 255, 255, 0.45)",
+                  marginBottom: 10,
+                }}
+              >
+                Venue
+              </div>
+              <div
+                style={{
+                  fontSize: 20,
+                  fontWeight: 600,
+                  color: "#ffffff",
+                  letterSpacing: "-0.2px",
+                  lineHeight: 1.3,
+                }}
+              >
+                {venue}
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column - Seat & Room Numbers */}
+          <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: 20 }}>
+            {/* Room Number */}
+            <div
+              style={{
+                background: "linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, rgba(139, 92, 246, 0.08) 100%)",
+                border: "1px solid rgba(99, 102, 241, 0.2)",
+                borderRadius: 20,
+                padding: 36,
+                textAlign: "center",
+                backdropFilter: "blur(20px) saturate(180%)",
+                WebkitBackdropFilter: "blur(20px) saturate(180%)",
+                position: "relative",
+                overflow: "hidden",
+                boxShadow: "0 8px 32px rgba(99, 102, 241, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.1)",
+              }}
+            >
+              <div
+                style={{
+                  position: "absolute",
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: "1px",
+                  background: "linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.4), transparent)",
+                }}
+              />
+              <div
+                style={{
+                  fontSize: 10,
+                  fontWeight: 600,
+                  letterSpacing: "1.5px",
+                  textTransform: "uppercase",
+                  color: "rgba(196, 181, 253, 0.7)",
+                  marginBottom: 16,
+                }}
+              >
+                Room Number
+              </div>
+              <div
+                style={{
+                  fontSize: 72,
+                  fontWeight: 700,
+                  letterSpacing: "-2px",
+                  background: "linear-gradient(135deg, #ffffff 0%, rgba(196, 181, 253, 0.9) 100%)",
+                  WebkitBackgroundClip: "text",
+                  WebkitTextFillColor: "transparent",
+                  backgroundClip: "text",
+                  lineHeight: 1,
+                }}
+              >
+                {info.room_number}
+              </div>
+            </div>
+
+            {/* Seat Number */}
+            <div
+              style={{
+                background: "linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, rgba(139, 92, 246, 0.08) 100%)",
+                border: "1px solid rgba(99, 102, 241, 0.2)",
+                borderRadius: 20,
+                padding: 36,
+                textAlign: "center",
+                backdropFilter: "blur(20px) saturate(180%)",
+                WebkitBackdropFilter: "blur(20px) saturate(180%)",
+                position: "relative",
+                overflow: "hidden",
+                boxShadow: "0 8px 32px rgba(99, 102, 241, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.1)",
+              }}
+            >
+              <div
+                style={{
+                  position: "absolute",
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: "1px",
+                  background: "linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.4), transparent)",
+                }}
+              />
+              <div
+                style={{
+                  fontSize: 10,
+                  fontWeight: 600,
+                  letterSpacing: "1.5px",
+                  textTransform: "uppercase",
+                  color: "rgba(196, 181, 253, 0.7)",
+                  marginBottom: 16,
+                }}
+              >
+                Seat Number
+              </div>
+              <div
+                style={{
+                  fontSize: 72,
+                  fontWeight: 700,
+                  letterSpacing: "-2px",
+                  background: "linear-gradient(135deg, #ffffff 0%, rgba(196, 181, 253, 0.9) 100%)",
+                  WebkitBackgroundClip: "text",
+                  WebkitTextFillColor: "transparent",
+                  backgroundClip: "text",
+                  lineHeight: 1,
+                }}
+              >
+                {info.seat_number}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div
+          style={{
+            marginTop: 32,
+            paddingTop: 20,
+            borderTop: "1px solid rgba(255, 255, 255, 0.08)",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            fontSize: 12,
+            color: "rgba(255, 255, 255, 0.5)",
+            fontWeight: 400,
+            letterSpacing: "-0.1px",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            <span style={{ opacity: 0.6 }}>⏰</span>
+            <span>Report 30 minutes before exam time</span>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            <span style={{ opacity: 0.6 }}>🆔</span>
+            <span>Valid ID card required</span>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
