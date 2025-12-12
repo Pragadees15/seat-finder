@@ -22,7 +22,6 @@ type DatePickerProps = {
 }
 
 function safeISO(date: Date): string {
-  // Ensures YYYY-MM-DD in local time (not UTC offset)
   const year = date.getFullYear()
   const month = String(date.getMonth() + 1).padStart(2, "0")
   const day = String(date.getDate()).padStart(2, "0")
@@ -53,17 +52,17 @@ export function DatePicker({
           type="button"
           variant="outline"
           className={cn(
-            "w-full justify-start text-left font-normal h-11 sm:h-12 rounded-xl sm:rounded-2xl border-border bg-input text-sm sm:text-base",
+            "w-full justify-start text-left font-medium h-12 sm:h-14 rounded-lg sm:rounded-xl border border-border bg-input text-sm sm:text-base shadow-subtle hover:border-primary/50 hover:shadow-subtle-lg transition-all duration-300",
             !selectedDate && "text-muted-foreground",
             className
           )}
           disabled={disabled}
         >
-          <CalendarIcon className="mr-2 h-4 w-4" />
+          <CalendarIcon className="mr-3 h-5 w-5 text-muted-foreground" />
           {selectedDate ? format(selectedDate, "PPP") : placeholder}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-auto p-0" align="start">
+      <PopoverContent className="w-auto p-0 card-clean shadow-subtle-xl border border-border" align="start">
         <Calendar
           mode="single"
           selected={selectedDate}
@@ -81,5 +80,3 @@ export function DatePicker({
 }
 
 export default DatePicker
-
-

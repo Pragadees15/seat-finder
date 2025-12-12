@@ -20,11 +20,11 @@ export default function Home() {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const [roll, setRoll] = useState("");
-  const [dateISO, setDateISO] = useState(""); // YYYY-MM-DD from calendar input
+  const [dateISO, setDateISO] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [results, setResults] = useState<Result[]>([]);
-  const [hasSearched, setHasSearched] = useState(false); // Track if search has been performed
+  const [hasSearched, setHasSearched] = useState(false);
   const cardRefs = useRef<Record<number, HTMLDivElement | null>>({});
 
   const canSearch = useMemo(() => roll.trim().length >= 5 && /^\d{4}-\d{2}-\d{2}$/.test(dateISO), [roll, dateISO]);
@@ -68,51 +68,48 @@ export default function Home() {
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-background">
-      {/* Premium background with subtle pattern */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-dot-grid" />
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-transparent dark:from-primary/10" />
+      {/* Subtle background pattern */}
+      <div aria-hidden className="pointer-events-none fixed inset-0 bg-subtle-pattern" />
 
       <main className="relative z-10 flex flex-col min-h-screen">
-        <div className="mx-auto max-w-7xl safe-px px-4 sm:px-6 lg:px-8 py-3 sm:py-6 lg:py-8 flex-1 flex flex-col justify-center lg:justify-start">
-          {/* Premium Header - Compact on Mobile */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-8 mb-6 sm:mb-16 lg:mb-20">
-            <header className="flex-1 w-full sm:w-auto">
-              <div className="flex items-center gap-3 sm:gap-5 mb-2 sm:mb-3">
-                <div className="relative shrink-0">
-                  <div className="absolute inset-0 bg-primary/20 blur-xl rounded-2xl sm:rounded-3xl opacity-50" />
-                  <div className="relative flex h-10 w-10 sm:h-16 sm:w-16 items-center justify-center rounded-2xl sm:rounded-3xl bg-primary shadow-apple-lg glow-primary">
-                    <Image src="/chair.svg" alt="Seat Finder" width={20} height={20} className="sm:w-8 sm:h-8 brightness-0 invert" />
-                  </div>
-                </div>
-                <div className="min-w-0 flex-1">
-                  <h1 className="text-xl sm:text-4xl lg:text-5xl xl:text-6xl font-semibold tracking-[-0.02em] text-foreground mb-1 sm:mb-2 leading-[1.1]">
-                    SRM Exam Seat Finder
-                  </h1>
-                  <p className="text-xs sm:text-lg text-muted-foreground font-normal hidden sm:block tracking-tight">
-                    Find your venue, room and seat in seconds
-                  </p>
+        <div className="mx-auto max-w-7xl safe-px px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-12 flex-1 flex flex-col">
+          {/* Clean Header */}
+          <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 mb-8 sm:mb-12 lg:mb-16 animate-fade-in-up">
+            <div className="flex items-center gap-4 sm:gap-6">
+              <div className="relative">
+                <div className="flex h-12 w-12 sm:h-16 sm:w-16 items-center justify-center rounded-xl sm:rounded-2xl bg-primary shadow-subtle-lg transition-transform duration-300 hover:scale-105">
+                  <Image src="/chair.svg" alt="Seat Finder" width={28} height={28} className="sm:w-10 sm:h-10 brightness-0 invert" />
                 </div>
               </div>
-            </header>
+              <div>
+                <h1 className="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-bold tracking-tight mb-2 text-foreground animate-fade-in-up delay-100">
+                  SRM Exam Seat Finder
+                </h1>
+                <p className="text-sm sm:text-base lg:text-lg text-muted-foreground font-medium hidden sm:block animate-fade-in-up delay-200">
+                  Find your exam venue, room & seat instantly
+                </p>
+              </div>
+            </div>
             <button
               type="button"
               onClick={() => {
                 if (!mounted) return;
                 setTheme(resolvedTheme === "dark" ? "light" : "dark");
               }}
-              className="group relative inline-flex items-center justify-center h-9 sm:h-12 px-4 sm:px-6 rounded-xl sm:rounded-2xl border border-border/80 text-xs sm:text-sm font-medium bg-card/80 backdrop-blur-xl hover:bg-card hover:border-border transition-all duration-300 shrink-0 shadow-apple hover:shadow-apple-lg hover:scale-[1.02] active:scale-[0.98] w-full sm:w-auto"
+              className="card-clean px-5 py-2.5 sm:px-6 sm:py-3 rounded-lg sm:rounded-xl border border-border hover:border-border transition-all duration-300 hover:scale-105 animate-fade-in-up delay-200"
+              aria-label="Toggle theme"
             >
-              <span className="flex items-center gap-2.5">
+              <span className="flex items-center gap-2 text-sm sm:text-base font-medium">
                 {mounted ? (
                   <>
                     {resolvedTheme === "dark" ? (
                       <>
-                        <span className="text-xl">☀️</span>
+                        <span className="text-lg">☀️</span>
                         <span className="hidden sm:inline">Light</span>
                       </>
                     ) : (
                       <>
-                        <span className="text-xl">🌙</span>
+                        <span className="text-lg">🌙</span>
                         <span className="hidden sm:inline">Dark</span>
                       </>
                     )}
@@ -122,31 +119,32 @@ export default function Home() {
                 )}
               </span>
             </button>
-          </div>
+          </header>
 
-          {/* Main Content Grid - Compact on Mobile */}
-          <div className={`grid gap-3 sm:gap-5 lg:gap-6 lg:grid-cols-12 ${results.length === 0 && !loading ? 'lg:max-w-5xl lg:mx-auto' : ''} items-start`}>
-            {/* Premium Search Form - Compact on Mobile */}
-            <div className="lg:col-span-5 xl:col-span-4 order-2 lg:order-1">
-              <form
-                onSubmit={onSearch}
-                className="group relative glass gradient-overlay rounded-2xl sm:rounded-3xl p-5 sm:p-10 lg:p-12 shadow-apple-xl hover:shadow-apple-xl hover-lift"
-              >
-                <div className="relative space-y-5 sm:space-y-8 z-10">
+          {/* Main Content */}
+          <div className="grid lg:grid-cols-12 gap-6 lg:gap-8 flex-1">
+            {/* Search Form - Left Side */}
+            <div className="lg:col-span-5 xl:col-span-4">
+              <div className="card-clean rounded-2xl sm:rounded-3xl p-6 sm:p-8 lg:p-10 shadow-subtle-xl hover-lift animate-fade-in-scale delay-200">
+                <div className="space-y-6 sm:space-y-8">
                   <div>
-                    <h2 className="text-xl sm:text-3xl font-semibold tracking-tight text-foreground mb-2 sm:mb-3">Search Details</h2>
-                    <p className="text-sm sm:text-base text-muted-foreground hidden sm:block leading-relaxed">Enter your information to find your exam seat</p>
+                    <h2 className="text-2xl sm:text-3xl font-bold mb-3 text-foreground animate-fade-in-up">
+                      Search Details
+                    </h2>
+                    <p className="text-sm sm:text-base text-muted-foreground animate-fade-in-up delay-100">
+                      Enter your registration number and exam date to find your seat
+                    </p>
                   </div>
-                  
-                  <div className="space-y-4 sm:space-y-6">
-                    <div>
-                      <label className="block text-xs sm:text-sm font-semibold text-foreground mb-2 sm:mb-3 tracking-tight">
+
+                  <form onSubmit={onSearch} className="space-y-6">
+                    <div className="space-y-2.5">
+                      <label className="block text-sm sm:text-base font-semibold text-foreground">
                         Registration / Roll Number
                       </label>
-                      <div className="relative group/input">
-                        <span className="pointer-events-none absolute left-4 sm:left-5 top-1/2 -translate-y-1/2 z-10 text-muted-foreground group-hover/input:text-primary transition-colors duration-300">
-                          <IconUser className="h-4 w-4 sm:h-5 sm:w-5" />
-                        </span>
+                      <div className="relative group">
+                        <div className="absolute left-4 top-1/2 -translate-y-1/2 z-10 text-muted-foreground group-focus-within:text-primary transition-colors">
+                          <IconUser className="h-5 w-5" />
+                        </div>
                         <input
                           value={roll}
                           onChange={(e) => setRoll(e.target.value)}
@@ -155,149 +153,168 @@ export default function Home() {
                           autoCapitalize="characters"
                           autoCorrect="off"
                           spellCheck={false}
-                          className="w-full h-11 sm:h-14 rounded-xl sm:rounded-2xl border border-border/80 bg-input/80 backdrop-blur-sm pl-10 sm:pl-12 pr-4 sm:pr-5 outline-none focus:border-primary focus:ring-2 sm:focus:ring-4 focus:ring-primary/10 transition-all duration-300 text-sm sm:text-base placeholder:text-muted-foreground/60 hover:border-border hover:bg-input shadow-apple"
+                          className="input-clean w-full h-12 sm:h-14 rounded-lg sm:rounded-xl pl-12 sm:pl-14 pr-4 sm:pr-5 text-sm sm:text-base font-medium placeholder:text-muted-foreground/50"
                         />
                       </div>
                     </div>
-                    <div>
-                      <label className="block text-xs sm:text-sm font-semibold text-foreground mb-2 sm:mb-3 tracking-tight">
+
+                    <div className="space-y-2.5">
+                      <label className="block text-sm sm:text-base font-semibold text-foreground">
                         Exam Date
                       </label>
                       <DatePicker
                         valueISO={dateISO}
                         onChangeISO={setDateISO}
-                        className="rounded-xl sm:rounded-2xl w-full"
+                        className="w-full h-12 sm:h-14"
                       />
                     </div>
-                  </div>
 
-                  {/* Premium Error Message - Compact on Mobile */}
-                  {error && (
-                    <div className="rounded-xl sm:rounded-2xl bg-destructive/10 border border-destructive/30 backdrop-blur-sm p-3 sm:p-5 shadow-apple">
-                      <div className="flex items-start gap-3 sm:gap-4">
-                        <div className="rounded-lg sm:rounded-xl bg-destructive/20 p-1.5 sm:p-2 shadow-apple shrink-0">
-                          <IconAlert className="h-4 w-4 sm:h-5 sm:w-5 text-destructive" />
+                    {error && (
+                      <div className="card-clean rounded-lg sm:rounded-xl bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-900/30 p-4 animate-fade-in-scale">
+                        <div className="flex items-start gap-3">
+                          <div className="rounded-lg bg-red-100 dark:bg-red-900/30 p-2 shrink-0">
+                            <IconAlert className="h-5 w-5 text-red-600 dark:text-red-400" />
+                          </div>
+                          <p className="text-sm font-semibold text-red-700 dark:text-red-400 flex-1">{error}</p>
                         </div>
-                        <p className="text-xs sm:text-sm font-semibold text-destructive flex-1 leading-relaxed">{error}</p>
                       </div>
-                    </div>
-                  )}
+                    )}
 
-                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 pt-2 sm:pt-4">
-                    <button
-                      type="submit"
-                      disabled={!canSearch || loading}
-                      className="group/btn relative inline-flex items-center justify-center h-11 sm:h-14 px-6 sm:px-8 rounded-xl sm:rounded-2xl bg-primary text-primary-foreground font-semibold text-sm sm:text-base shadow-apple-lg hover:shadow-apple-xl glow-primary disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] w-full sm:flex-1 overflow-hidden"
-                    >
-                      <span className="relative z-10 flex items-center gap-2 sm:gap-2.5">
-                        {loading ? (
-                          <>
-                            <svg className="h-4 w-4 sm:h-5 sm:w-5 animate-spin" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                              <path className="opacity-75" d="M4 12a8 8 0 018-8" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
-                            </svg>
-                            <span>Searching…</span>
-                          </>
-                        ) : (
-                          <>
-                            <IconSearch className="h-4 w-4 sm:h-5 sm:w-5" />
-                            <span>Find Seat</span>
-                          </>
-                        )}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={onReset}
-                      className="inline-flex items-center justify-center h-11 sm:h-14 px-6 sm:px-8 rounded-xl sm:rounded-2xl border border-border/80 bg-card/80 backdrop-blur-sm hover:bg-card hover:border-border text-foreground font-semibold text-sm sm:text-base transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] w-full sm:w-auto shadow-apple hover:shadow-apple-lg"
-                    >
-                      Reset
-                    </button>
-                  </div>
+                    <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-4">
+                      <button
+                        type="submit"
+                        disabled={!canSearch || loading}
+                        className="btn-clean flex-1 h-12 sm:h-14 rounded-lg sm:rounded-xl text-white font-semibold text-sm sm:text-base shadow-subtle-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:transform-none"
+                      >
+                        <span className="flex items-center justify-center gap-2.5">
+                          {loading ? (
+                            <>
+                              <svg className="h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none">
+                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                                <path className="opacity-75" d="M4 12a8 8 0 018-8" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+                              </svg>
+                              <span>Searching...</span>
+                            </>
+                          ) : (
+                            <>
+                              <IconSearch className="h-5 w-5" />
+                              <span>Find Seat</span>
+                            </>
+                          )}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={onReset}
+                        className="card-clean h-12 sm:h-14 px-6 sm:px-8 rounded-lg sm:rounded-xl border border-border hover:border-border text-foreground font-semibold text-sm sm:text-base transition-all duration-300 hover:scale-105"
+                      >
+                        Reset
+                      </button>
+                    </div>
+                  </form>
                 </div>
-              </form>
+              </div>
             </div>
 
-            {/* Results Section - Full width on mobile, half on desktop */}
-            <div className="lg:col-span-7 xl:col-span-8 order-1 lg:order-2">
-              <section>
-                {/* Loading State */}
+            {/* Results Section - Right Side */}
+            <div className="lg:col-span-7 xl:col-span-8">
+              <section className="space-y-6">
                 {loading && (
-                  <div className="grid grid-cols-1 gap-3 sm:gap-4">
+                  <div className="space-y-4 animate-fade-in-up">
                     <SkeletonCard />
                     <SkeletonCard />
                   </div>
                 )}
 
-                {/* Premium Results Found - Compact on Mobile */}
                 {!loading && results.length > 0 && (
-                  <div className="space-y-4 sm:space-y-7 lg:space-y-8">
-                    <div className="flex items-center justify-between mb-3 sm:mb-4">
-                      <h2 className="text-xl sm:text-3xl font-semibold tracking-tight text-foreground">
-                        Results <span className="text-base sm:text-lg font-normal text-muted-foreground">({results.length})</span>
+                  <div className="space-y-6 animate-fade-in-up">
+                    <div className="flex items-center justify-between mb-4">
+                      <h2 className="text-2xl sm:text-3xl font-bold text-foreground">
+                        Results <span className="text-lg sm:text-xl font-normal text-muted-foreground">({results.length})</span>
                       </h2>
                     </div>
-                    <div className="grid grid-cols-1 gap-4 sm:gap-7 lg:gap-8">
+                    <div className="space-y-4 sm:space-y-6">
                       {results.map((r, i) => (
                         <div
                           key={i}
                           ref={(el) => {
                             cardRefs.current[i] = el;
                           }}
-                          className="group relative glass gradient-overlay rounded-2xl sm:rounded-3xl p-5 sm:p-10 lg:p-12 shadow-apple-xl hover:shadow-apple-xl hover-lift"
+                          className="card-clean rounded-2xl sm:rounded-3xl p-6 sm:p-8 lg:p-10 shadow-subtle-xl hover-lift animate-fade-in-scale"
+                          style={{ animationDelay: `${i * 100}ms` }}
                         >
-                          <div className="relative space-y-5 sm:space-y-8 z-10">
-                            {/* Premium Header Section - Compact on Mobile */}
-                            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 sm:gap-6">
+                          <div className="space-y-6 sm:space-y-8">
+                            {/* Header */}
+                            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                               <div className="flex-1 min-w-0">
-                                <div className="mb-3 sm:mb-5">
-                                  <span className="inline-flex items-center gap-2 sm:gap-2.5 rounded-full bg-accent/80 backdrop-blur-sm border border-border/80 px-3 sm:px-4 py-1.5 sm:py-2 text-[10px] sm:text-xs font-semibold text-foreground shadow-apple">
-                                    <IconCalendar className="h-3 w-3 sm:h-4 sm:w-4" />
+                                <div className="inline-flex items-center gap-2.5 rounded-full bg-muted border border-border px-4 py-2 mb-4">
+                                  <IconCalendar className="h-4 w-4 text-muted-foreground" />
+                                  <span className="text-xs font-semibold text-muted-foreground">
                                     {r.date} · {r.session}
                                   </span>
                                 </div>
-                                <div className="text-xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.02em] text-foreground mb-2 sm:mb-3 break-all leading-tight">
+                                <h3 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground mb-2 break-all">
                                   {r.registration_number}
-                                </div>
-                                <div className="text-sm sm:text-lg text-muted-foreground font-normal">{r.department}</div>
+                                </h3>
+                                <p className="text-sm sm:text-base lg:text-lg text-muted-foreground font-medium">
+                                  {r.department}
+                                </p>
                               </div>
                             </div>
 
-                            {/* Premium Info Pills - Compact on Mobile */}
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-5">
-                              <InfoPill icon={<IconMapPin className="h-4 w-4 sm:h-5 sm:w-5" />} label="Venue" value={r.venue_name} color="primary" />
-                              <InfoPill icon={<IconDoor className="h-4 w-4 sm:h-5 sm:w-5" />} label="Room" value={r.room_number} color="primary" />
-                              <InfoPill icon={<IconChair className="h-4 w-4 sm:h-5 sm:w-5" />} label="Seat" value={r.seat_number} color="primary" />
+                            {/* Info Cards */}
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
+                              <InfoCard
+                                icon={<IconMapPin className="h-5 w-5 sm:h-6 sm:w-6" />}
+                                label="Venue"
+                                value={r.venue_name}
+                              />
+                              <InfoCard
+                                icon={<IconDoor className="h-5 w-5 sm:h-6 sm:w-6" />}
+                                label="Room"
+                                value={r.room_number}
+                              />
+                              <InfoCard
+                                icon={<IconChair className="h-5 w-5 sm:h-6 sm:w-6" />}
+                                label="Seat"
+                                value={r.seat_number}
+                              />
                             </div>
 
-                            {/* Premium Action Buttons - Compact on Mobile */}
-                            <div className="flex flex-wrap items-center gap-2.5 sm:gap-4 no-export pt-5 sm:pt-8 border-t border-border/80">
+                            {/* Actions */}
+                            <div className="flex flex-wrap gap-3 pt-6 border-t border-border no-export">
                               <button
                                 onClick={() => shareViaNativeOrWhatsApp(r)}
-                                className="inline-flex items-center gap-2 sm:gap-2.5 rounded-xl sm:rounded-2xl bg-primary text-primary-foreground text-xs sm:text-sm font-semibold px-4 sm:px-6 py-2 sm:py-3 transition-all duration-300 hover:scale-105 active:scale-95 flex-1 sm:flex-initial justify-center shadow-apple-lg hover:shadow-apple-xl glow-primary"
+                                className="btn-clean flex-1 sm:flex-initial px-6 py-3 rounded-lg font-semibold text-sm shadow-subtle-lg hover:scale-105 transition-transform"
                                 type="button"
-                                aria-label="Share via WhatsApp or native share"
+                                aria-label="Share"
                               >
-                                <IconShare className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                                <span>Share</span>
+                                <span className="flex items-center gap-2">
+                                  <IconShare className="h-4 w-4" />
+                                  <span>Share</span>
+                                </span>
                               </button>
                               <button
                                 onClick={() => exportPremiumToPng(r, `seat-${r.registration_number}-${r.date}`)}
-                                className="inline-flex items-center gap-2 sm:gap-2.5 rounded-xl sm:rounded-2xl border border-border/80 bg-card/80 backdrop-blur-sm hover:bg-card hover:border-border text-foreground text-xs sm:text-sm font-semibold px-4 sm:px-6 py-2 sm:py-3 transition-all duration-300 hover:scale-105 active:scale-95 flex-1 sm:flex-initial justify-center shadow-apple hover:shadow-apple-lg"
+                                className="card-clean px-6 py-3 rounded-lg border border-border hover:border-border font-semibold text-sm transition-all hover:scale-105"
                                 type="button"
                                 aria-label="Download PNG"
                               >
-                                <IconImage className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                                <span>PNG</span>
+                                <span className="flex items-center gap-2">
+                                  <IconImage className="h-4 w-4" />
+                                  <span>PNG</span>
+                                </span>
                               </button>
                               <button
                                 onClick={() => exportPremiumToPdf(r, `seat-${r.registration_number}-${r.date}`)}
-                                className="inline-flex items-center gap-2 sm:gap-2.5 rounded-xl sm:rounded-2xl bg-primary text-primary-foreground text-xs sm:text-sm font-semibold px-4 sm:px-6 py-2 sm:py-3 transition-all duration-300 hover:scale-105 active:scale-95 flex-1 sm:flex-initial justify-center shadow-apple-lg hover:shadow-apple-xl glow-primary"
+                                className="btn-clean px-6 py-3 rounded-lg font-semibold text-sm shadow-subtle-lg hover:scale-105 transition-transform"
                                 type="button"
                                 aria-label="Download PDF"
                               >
-                                <IconPdf className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                                <span>PDF</span>
+                                <span className="flex items-center gap-2">
+                                  <IconPdf className="h-4 w-4" />
+                                  <span>PDF</span>
+                                </span>
                               </button>
                             </div>
                           </div>
@@ -307,57 +324,49 @@ export default function Home() {
                   </div>
                 )}
 
-                {/* Premium No Results Found - Compact on Mobile */}
                 {!loading && hasSearched && results.length === 0 && !error && (
-                  <div className="relative glass gradient-overlay rounded-2xl sm:rounded-3xl p-6 sm:p-12 lg:p-16 text-center shadow-apple-xl">
-                    <div className="relative z-10">
-                      <div className="mx-auto mb-5 sm:mb-8 flex h-16 w-16 sm:h-24 sm:w-24 items-center justify-center rounded-2xl sm:rounded-3xl bg-destructive/10 border border-destructive/30 shadow-apple-lg backdrop-blur-sm">
-                        <IconAlertCircle className="h-8 w-8 sm:h-12 sm:w-12 text-destructive" />
+                  <div className="card-clean rounded-2xl sm:rounded-3xl p-8 sm:p-12 lg:p-16 text-center shadow-subtle-xl animate-fade-in-scale">
+                    <div className="mx-auto mb-6 flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center rounded-2xl sm:rounded-3xl bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-900/30">
+                      <IconAlertCircle className="h-10 w-10 sm:h-12 sm:w-12 text-red-600 dark:text-red-400" />
+                    </div>
+                    <h3 className="text-2xl sm:text-3xl font-bold mb-4 text-foreground">
+                      No Seat Data Found
+                    </h3>
+                    <p className="text-sm sm:text-base lg:text-lg text-muted-foreground mb-8 max-w-lg mx-auto">
+                      We couldn&apos;t find any seat allocation. Please verify your details and try again.
+                    </p>
+                    <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+                      <div className="card-clean px-5 py-3 rounded-lg border border-border">
+                        <span className="text-sm font-semibold">Check registration number</span>
                       </div>
-                      <h3 className="text-xl sm:text-4xl font-semibold tracking-tight text-foreground mb-3 sm:mb-4">
-                        No Seat Data Found
-                      </h3>
-                      <p className="text-sm sm:text-lg text-muted-foreground mb-5 sm:mb-8 max-w-lg mx-auto leading-relaxed">
-                        We couldn&apos;t find any seat allocation for the provided registration number and date. Please verify your details and try again.
-                      </p>
-                      <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 text-xs sm:text-sm text-muted-foreground">
-                        <div className="flex items-center gap-2 sm:gap-3 px-4 sm:px-5 py-2 sm:py-3 rounded-xl sm:rounded-2xl bg-accent/80 backdrop-blur-sm border border-border/80 shadow-apple w-full sm:w-auto">
-                          <IconInfo className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
-                          <span className="text-center sm:text-left font-medium">Check your registration number</span>
-                        </div>
-                        <div className="flex items-center gap-2 sm:gap-3 px-4 sm:px-5 py-2 sm:py-3 rounded-xl sm:rounded-2xl bg-accent/80 backdrop-blur-sm border border-border/80 shadow-apple w-full sm:w-auto">
-                          <IconInfo className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
-                          <span className="text-center sm:text-left font-medium">Verify the exam date</span>
-                        </div>
+                      <div className="card-clean px-5 py-3 rounded-lg border border-border">
+                        <span className="text-sm font-semibold">Verify exam date</span>
                       </div>
                     </div>
                   </div>
                 )}
 
-                {/* Premium Initial Empty State - Compact on Mobile */}
                 {!loading && !hasSearched && results.length === 0 && (
-                  <div className="relative glass gradient-overlay rounded-2xl sm:rounded-3xl p-6 sm:p-12 lg:p-16 text-center shadow-apple-xl">
-                    <div className="relative z-10">
-                      <div className="mx-auto mb-5 sm:mb-8 flex h-16 w-16 sm:h-24 sm:w-24 items-center justify-center rounded-2xl sm:rounded-3xl bg-primary/10 border border-primary/30 shadow-apple-lg backdrop-blur-sm glow-primary/50">
-                        <IconSearch className="h-8 w-8 sm:h-12 sm:w-12 text-primary" />
-                      </div>
-                      <h3 className="text-xl sm:text-4xl font-semibold tracking-tight text-foreground mb-3 sm:mb-4">
-                        Ready to Search
-                      </h3>
-                      <p className="text-sm sm:text-lg text-muted-foreground max-w-lg mx-auto leading-relaxed">
-                        Enter your registration number and exam date in the form to find your seat allocation.
-                      </p>
+                  <div className="card-clean rounded-2xl sm:rounded-3xl p-8 sm:p-12 lg:p-16 text-center shadow-subtle-xl animate-fade-in-scale">
+                    <div className="mx-auto mb-6 flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center rounded-2xl sm:rounded-3xl bg-muted border border-border">
+                      <IconSearch className="h-10 w-10 sm:h-12 sm:w-12 text-muted-foreground" />
                     </div>
+                    <h3 className="text-2xl sm:text-3xl font-bold mb-4 text-foreground">
+                      Ready to Search
+                    </h3>
+                    <p className="text-sm sm:text-base lg:text-lg text-muted-foreground max-w-lg mx-auto">
+                      Enter your registration number and exam date to find your seat allocation.
+                    </p>
                   </div>
                 )}
               </section>
             </div>
           </div>
 
-          {/* Premium Footer - Compact on Mobile */}
-          <footer className="mt-auto pt-6 sm:pt-16 pb-5 sm:pb-10 text-center">
-            <p className="text-xs sm:text-base text-muted-foreground font-normal tracking-tight">
-              Data is fetched from the official SRM exam portal in real-time.
+          {/* Footer */}
+          <footer className="mt-12 pt-8 pb-6 text-center animate-fade-in-up delay-400">
+            <p className="text-xs sm:text-sm text-muted-foreground font-medium">
+              Data fetched from the official SRM exam portal in real-time
             </p>
           </footer>
         </div>
@@ -366,49 +375,43 @@ export default function Home() {
   );
 }
 
-// Premium UI helpers - Compact on Mobile
+// Components
 function SkeletonCard() {
   return (
-    <div className="glass gradient-overlay rounded-2xl sm:rounded-3xl p-5 sm:p-10 lg:p-12 animate-pulse shadow-apple-xl">
-      <div className="relative z-10 mb-5 sm:mb-8">
-        <div className="h-6 w-24 sm:h-8 sm:w-32 bg-muted/60 rounded-full mb-3 sm:mb-5" />
-        <div className="h-10 w-48 sm:h-14 sm:w-80 bg-muted/60 rounded-xl sm:rounded-2xl mb-2 sm:mb-3" />
-        <div className="h-4 w-36 sm:h-5 sm:w-56 bg-muted/60 rounded-lg" />
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-5 mb-5 sm:mb-8">
-        <div className="h-24 sm:h-32 bg-muted/60 rounded-xl sm:rounded-2xl" />
-        <div className="h-24 sm:h-32 bg-muted/60 rounded-xl sm:rounded-2xl" />
-        <div className="h-24 sm:h-32 bg-muted/60 rounded-xl sm:rounded-2xl" />
-      </div>
-      <div className="pt-5 sm:pt-8 border-t border-border/80">
-        <div className="flex gap-2.5 sm:gap-4">
-          <div className="h-10 sm:h-14 flex-1 bg-muted/60 rounded-xl sm:rounded-2xl" />
-          <div className="h-10 sm:h-14 flex-1 bg-muted/60 rounded-xl sm:rounded-2xl" />
-          <div className="h-10 sm:h-14 flex-1 bg-muted/60 rounded-xl sm:rounded-2xl" />
+    <div className="card-clean rounded-2xl sm:rounded-3xl p-6 sm:p-8 lg:p-10 shadow-subtle-xl animate-pulse">
+      <div className="space-y-6">
+        <div className="h-8 w-32 bg-muted rounded-lg" />
+        <div className="h-12 w-64 bg-muted rounded-xl" />
+        <div className="h-6 w-48 bg-muted rounded-lg" />
+        <div className="grid grid-cols-3 gap-4">
+          <div className="h-24 bg-muted rounded-xl" />
+          <div className="h-24 bg-muted rounded-xl" />
+          <div className="h-24 bg-muted rounded-xl" />
         </div>
       </div>
     </div>
   );
 }
 
-function InfoPill(props: { icon: React.ReactNode; label: string; value: string; color: "primary" }) {
+function InfoCard({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
-    <div className="group relative px-4 py-4 sm:px-6 sm:py-6 rounded-xl sm:rounded-2xl border border-border/80 bg-accent/60 backdrop-blur-sm transition-all duration-300 hover:scale-[1.02] hover:shadow-apple-lg hover:border-border">
-      <div className="flex items-center gap-2 sm:gap-3 mb-3 sm:mb-4">
-        <div className="text-primary">
-          {props.icon}
+    <div className="card-clean rounded-xl sm:rounded-2xl p-5 sm:p-6 border border-border hover:border-border transition-all duration-300 hover:scale-105 group">
+      <div className="flex items-center gap-3 mb-4 p-3 rounded-lg bg-muted w-fit">
+        <div className="text-muted-foreground">
+          {icon}
         </div>
-        <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          {props.label}
+        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          {label}
         </span>
       </div>
-      <div className="font-semibold text-base sm:text-xl text-foreground break-words leading-tight">
-        {props.value}
+      <div className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground">
+        {value}
       </div>
     </div>
   );
 }
 
+// Icons
 function IconShare(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
@@ -424,7 +427,7 @@ function IconImage(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
       <rect x="3" y="3" width="18" height="18" rx="2" />
-      <circle cx="9" cy="9" r="2.5" />
+      <circle cx="9" cy="9" r="2" />
       <path d="M21 15l-4.5-4.5L7 21" />
     </svg>
   );
@@ -435,7 +438,7 @@ function IconPdf(props: React.SVGProps<SVGSVGElement>) {
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
       <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
       <path d="M14 2v6h6" />
-      <path d="M10 13h1.5a2 2 0 010 4H10v-4z" />
+      <path d="M10 13h1.5a2 0 010 4H10v-4z" />
       <path d="M16 13h2" />
       <path d="M16 17h2" />
       <path d="M8 13H7v4" />
@@ -517,16 +520,6 @@ function IconAlertCircle(props: React.SVGProps<SVGSVGElement>) {
       <circle cx="12" cy="12" r="10" />
       <line x1="12" x2="12" y1="8" y2="12" />
       <line x1="12" x2="12.01" y1="16" y2="16" />
-    </svg>
-  );
-}
-
-function IconInfo(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
-      <circle cx="12" cy="12" r="10" />
-      <line x1="12" x2="12" y1="16" y2="12" />
-      <line x1="12" x2="12.01" y1="8" y2="8" />
     </svg>
   );
 }

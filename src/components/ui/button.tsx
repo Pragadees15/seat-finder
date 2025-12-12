@@ -5,27 +5,27 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl text-sm font-semibold transition-all duration-300 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:ring-4 focus-visible:ring-ring/20 focus-visible:ring-offset-2 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-semibold transition-all duration-300 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:ring-4 focus-visible:ring-primary/20 focus-visible:ring-offset-2",
   {
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow-apple-lg hover:shadow-apple-xl hover:scale-[1.02] active:scale-[0.98] glow-primary",
+          "bg-primary text-primary-foreground shadow-subtle hover:bg-slate-600 hover:scale-105 active:scale-95",
         destructive:
-          "bg-destructive text-white shadow-apple-lg hover:shadow-apple-xl hover:scale-[1.02] active:scale-[0.98] focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40",
+          "bg-destructive text-white shadow-subtle hover:bg-red-600 hover:scale-105 active:scale-95",
         outline:
-          "border border-border/80 bg-card/80 backdrop-blur-sm shadow-apple hover:bg-card hover:border-border hover:shadow-apple-lg hover:scale-[1.02] active:scale-[0.98]",
+          "border border-border bg-card shadow-subtle hover:bg-muted hover:border-border hover:shadow-subtle-lg hover:scale-105 active:scale-95",
         secondary:
-          "bg-secondary text-secondary-foreground shadow-apple hover:shadow-apple-lg hover:scale-[1.02] active:scale-[0.98]",
+          "bg-secondary text-secondary-foreground shadow-subtle hover:shadow-subtle-lg hover:scale-105 active:scale-95",
         ghost:
           "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-14 px-8 py-3 has-[>svg]:px-6",
-        sm: "h-11 rounded-xl gap-2 px-5 has-[>svg]:px-4",
-        lg: "h-16 rounded-2xl px-10 has-[>svg]:px-8",
-        icon: "size-14",
+        default: "h-12 px-6 py-3 has-[>svg]:px-5 text-sm sm:text-base",
+        sm: "h-10 sm:h-11 rounded-lg gap-2 px-4 has-[>svg]:px-3 text-xs sm:text-sm",
+        lg: "h-14 rounded-xl px-8 has-[>svg]:px-6 text-base sm:text-lg",
+        icon: "size-12",
       },
     },
     defaultVariants: {
